@@ -1,28 +1,307 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#160d26"><title>戀愛腦塔羅題庫</title><style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;min-height:100dvh;color:#fff8ea;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;background:radial-gradient(circle at 50% 0,#56366f,transparent 36%),linear-gradient(#291742,#120b22);padding:20px 13px 50px}main{max-width:900px;margin:auto}header{text-align:center}.moon{width:58px;height:58px;border:1px solid #e6c77d;border-radius:50%;display:grid;place-items:center;margin:auto;color:#e6c77d;font-size:30px}h1{font-family:serif;font-size:clamp(30px,8vw,54px);margin:12px 0 5px}.sub{color:#d2c7df;line-height:1.7}.stats,.tags,.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.pill,.tag{font-size:12px;padding:7px 10px;border:1px solid #7f6848;border-radius:999px;background:#ffffff0d}.controls{display:grid;grid-template-columns:1fr auto;gap:9px;margin:18px 0}select,button{min-height:46px;border-radius:14px;font:inherit}select{padding:0 12px;background:#211533;color:white;border:1px solid #806b4b}.primary{padding:0 18px;border:0;background:linear-gradient(135deg,#f2d894,#c99d4f);font-weight:800;color:#24152f}.box,.result{background:#1c122fdd;border:1px solid #806b4b;border-radius:22px;padding:19px;box-shadow:0 18px 50px #0006}.kicker{font-size:11px;letter-spacing:.15em;color:#e6c77d}.question{font:clamp(24px,6vw,38px)/1.45 serif;margin:9px 0}.note{color:#d2c7df;font-size:13px;line-height:1.6}.instruction{text-align:center;color:#f0dfb8}.deck{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;perspective:1200px}.wrap{aspect-ratio:2/3;cursor:pointer}.card{height:100%;position:relative;transform-style:preserve-3d;transition:.75s}.wrap.flipped .card{transform:rotateY(180deg)}.face{position:absolute;inset:0;border-radius:12px;border:2px solid #e6c77d;overflow:hidden;backface-visibility:hidden}.back{background:radial-gradient(circle at center,transparent 0 20%,#e6c77d 21% 22%,transparent 23%),repeating-conic-gradient(#e6c77d88 0 2deg,transparent 2deg 15deg),linear-gradient(145deg,#3c2452,#180e2c)}.back:after{content:"☾";position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(30px,8vw,56px);color:#e6c77d}.front{transform:rotateY(180deg);background:#f3e6ca;color:#28172f;padding:5px}.frame{height:100%;border:1px solid #76582f;display:flex;flex-direction:column}.num,.name{text-align:center;font-family:serif;padding:5px 2px}.name{font-size:10px}.art{flex:1;display:grid;place-items:center;background:linear-gradient(var(--c1),var(--c2));font-size:clamp(40px,10vw,90px)}.dim{opacity:.28;filter:grayscale(.7)}.selected{filter:drop-shadow(0 0 18px #f0d081)}.result{display:none;margin-top:24px}.result.show{display:block}.result h2{font-family:serif;font-size:29px;margin:8px 0}.score{color:#e6c77d;font-weight:800}.result p{line-height:1.9}.truth{border-left:3px solid #e6c77d;padding:12px;background:#ffffff0b}.secondary{padding:0 15px;border:1px solid #806b4b;background:transparent;color:white}.footer{text-align:center;color:#a99ab8;font-size:12px;margin-top:22px}@media(max-width:650px){.controls{grid-template-columns:1fr}.name{font-size:9px}}
-</style></head><body><main><header><div class="moon">☾</div><h1>戀愛腦塔羅題庫</h1><p class="sub">不是同一題一直玩。這裡有 4,000 題不同問題，玩到半夜都還抽不完。</p><div class="stats"><span class="pill" id="pool"></span><span class="pill" id="played"></span><span class="pill">不限次數</span></div></header><div class="controls"><select id="cat"></select><button class="primary" id="new">換一題</button></div><section class="box"><div class="kicker" id="kick"></div><div class="question" id="q"></div><div class="note">先在心裡鎖定一個人，再選最吸引你的牌。</div></section><p class="instruction" id="inst">請選一張塔羅牌</p><section class="deck" id="deck"></section><section class="result" id="result"><div class="kicker">YOUR MESSAGE</div><h2 id="title"></h2><div class="score" id="score"></div><p id="text"></p><p class="truth" id="truth"></p><div class="tags" id="tags"></div><div class="actions"><button class="primary" id="next">下一題</button><button class="secondary" id="same">同題重抽</button><button class="secondary" id="copy">複製結果</button></div></section><p class="footer">戀愛腦可以瘋，但判斷一個人還是要看長期行動。</p></main><script>
-const C=[
-['想念','他現在在想什麼',['他現在有多想你？','他最近想到你時，心裡第一個反應是什麼？','他在夜深人靜時會不會想起你？','他看到你的動態時，真正感受是什麼？','他是否忍著不聯絡你？','他心裡還留著你的位置嗎？','他最容易在哪個瞬間想起你？','他對你的想念是短暫還是持續？','他最近反覆想起哪段回憶？','他是否比表面上更在意你？']],
-['喜歡','他到底喜不喜歡你',['他對你是好感、喜歡，還是習慣？','他被你哪一點吸引得最深？','他有沒有偷偷喜歡你？','他對你的感情正在升溫嗎？','他把你當朋友還是戀人候選？','他是否害怕自己越來越喜歡你？','他對你的曖昧是真心嗎？','他現在最欣賞你的哪種特質？','他會不會因為你吃醋？','他是否把你和其他人比較過？']],
-['聯絡','他會不會來找你',['他近期會主動聯絡你嗎？','他現在最想對你說什麼？','他為什麼明明想你卻不傳訊息？','下一次聯絡會由誰開始？','他還在等你的訊號嗎？','他是否打好訊息又刪掉？','他最可能用什麼理由靠近你？','他會不會突然出現在你面前？','他沉默的真正原因是什麼？','下一次對話氣氛如何？']],
-['復合','復合與舊愛',['他有想過和你復合嗎？','他後悔離開你嗎？','他現在如何看待你們的過去？','你們還有未完的課題嗎？','他會不會重新回頭？','他最放不下什麼？','他是否在新關係中想起你？','復合後會比以前更好嗎？','他害怕重來的原因是什麼？','這段舊情適合重啟嗎？']],
-['未來','你們的未來走向',['你們三個月內會有什麼變化？','這段關係最後會走向哪裡？','你們有機會正式交往嗎？','他會把你放進未來規劃嗎？','下一階段突破點是什麼？','最大的阻礙是什麼？','這段感情值得繼續等嗎？','你們會靠近還是疏遠？','什麼會讓你們確認關係？','這段關係要教你什麼？']],
-['曖昧','曖昧關係真相',['他享受曖昧還是想交往？','他為什麼不把話說清楚？','你是他的唯一選項嗎？','他同時還有其他曖昧嗎？','他是在觀察還是在拖延？','這段曖昧最大盲點是什麼？','他是否故意忽冷忽熱？','你退一步後他會怎樣？','他怎麼看你們的界線？','什麼會讓曖昧升級？']],
-['內心','他的隱藏情緒',['他最不敢讓你知道的感受是什麼？','他對你最大的恐懼是什麼？','他心裡最深的遺憾是什麼？','他其實在嫉妒什麼？','他最想從你身上得到什麼？','他為什麼忽冷忽熱？','他對你有沒有佔有慾？','他是否害怕失去你？','他面對你最沒自信的是什麼？','他真正隱藏的需求是什麼？']],
-['自我','你的戀愛盲點',['你現在最大的戀愛盲點是什麼？','你為什麼會對他特別上頭？','你捨不得的是他還是想像？','這段關係正在教你什麼？','你最需要守住的界線是什麼？','你忽略了哪個明顯訊號？','你該主動還是停下來？','你最容易重複哪種模式？','你該相信直覺還是證據？','怎樣做最能保護自己？']]
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#110d1d">
+<title>我懂你的心｜Miss An</title>
+<style>
+:root{
+  --bg:#100b19;
+  --bg2:#21152e;
+  --gold:#e8c97e;
+  --gold2:#f6e2ad;
+  --ink:#fffaf1;
+  --muted:#d9cfe3;
+  --panel:rgba(27,18,39,.94);
+  --line:rgba(232,201,126,.38);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  background:
+    radial-gradient(circle at 50% -10%,rgba(134,84,155,.52),transparent 35%),
+    radial-gradient(circle at 8% 28%,rgba(67,88,145,.28),transparent 30%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 70%);
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.33;
+  background-image:
+    radial-gradient(circle,#fff 0 1px,transparent 1.3px),
+    radial-gradient(circle,#fff 0 .7px,transparent 1px);
+  background-size:73px 73px,117px 117px;
+  background-position:8px 12px,38px 55px;
+}
+main{width:min(960px,100%);margin:auto;padding:24px 12px 56px;position:relative}
+header{text-align:center}
+.brand-moon{
+  width:60px;height:60px;margin:0 auto 12px;border:1px solid var(--gold);
+  border-radius:50%;display:grid;place-items:center;color:var(--gold);
+  font-size:32px;box-shadow:0 0 28px rgba(232,201,126,.2)
+}
+h1{margin:0;font-family:"Noto Serif TC","Songti TC",serif;font-size:clamp(36px,9vw,60px);letter-spacing:.08em}
+.byline{margin-top:4px;color:var(--gold);letter-spacing:.2em;font-family:serif;font-size:14px}
+.subtitle{max-width:720px;margin:12px auto 0;color:var(--muted);font-size:clamp(14px,3.8vw,18px);line-height:1.8}
+
+.question-box{
+  max-width:820px;margin:28px auto 16px;padding:23px 18px;text-align:center;
+  border:1px solid var(--line);border-radius:22px;
+  background:linear-gradient(180deg,rgba(42,28,58,.95),rgba(23,15,35,.95));
+  box-shadow:0 18px 55px rgba(0,0,0,.3)
+}
+.question-tag{font-size:12px;letter-spacing:.15em;color:var(--gold);margin-bottom:8px}
+.question{margin:0;font-family:"Noto Serif TC","Songti TC",serif;font-size:clamp(25px,6vw,38px);line-height:1.5}
+.tip{text-align:center;color:#e9dfc5;font-size:14px;margin:16px 0 14px}
+
+.deck{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;perspective:1400px}
+.card-btn{aspect-ratio:2/3;border:0;background:none;padding:0;cursor:pointer;position:relative;touch-action:manipulation}
+.card-btn:active{transform:scale(.98)}
+.card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.75,.2,1)}
+.card-btn.flipped .card-inner{transform:rotateY(180deg)}
+.card-face{
+  position:absolute;inset:0;border-radius:16px;overflow:hidden;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border:2px solid #d9b85f;box-shadow:0 12px 28px rgba(0,0,0,.38)
+}
+.card-back{
+  background:
+    radial-gradient(circle at center,transparent 0 17%,rgba(239,211,142,.85) 17.5% 18.5%,transparent 19%),
+    repeating-conic-gradient(from 0deg at center,rgba(239,211,142,.42) 0 2deg,transparent 2deg 15deg),
+    linear-gradient(145deg,#4a2858,#140b22 74%);
+}
+.card-back:before,.card-back:after{content:"";position:absolute;border:1px solid rgba(239,211,142,.76);border-radius:11px}
+.card-back:before{inset:8px}.card-back:after{inset:15px}
+.back-center{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--gold2)}
+.back-center .moon{font-size:clamp(38px,9vw,72px);line-height:1}
+.back-center .sig{font-family:cursive;font-size:clamp(13px,3vw,20px);margin-top:4px;letter-spacing:.05em}
+.card-front{transform:rotateY(180deg);background:#f4e8c8;color:#26182d}
+.card-svg{width:100%;height:100%;display:block}
+.card-letter{
+  position:absolute;z-index:10;left:7px;top:7px;width:27px;height:27px;border-radius:50%;
+  display:grid;place-items:center;background:rgba(17,10,26,.9);border:1px solid var(--gold);
+  color:var(--gold2);font-weight:800;font-size:13px
+}
+.card-btn.chosen{filter:drop-shadow(0 0 18px rgba(246,226,173,.9))}
+.card-btn.dim{opacity:.58}
+
+.next-wrap{text-align:center;margin:24px 0 6px}
+.action{
+  min-height:48px;padding:0 25px;border-radius:999px;border:1px solid var(--gold);
+  font:inherit;font-weight:800;cursor:pointer
+}
+.primary{background:linear-gradient(135deg,#f3d994,#c89c4e);color:#24162b;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.secondary{background:transparent;color:var(--ink)}
+
+.results{display:none;max-width:850px;margin:30px auto 0}
+.results.show{display:block;animation:rise .42s ease}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.results h2{text-align:center;font-family:serif;font-size:30px;margin:0 0 16px}
+.answer{
+  margin:14px 0;padding:18px;border-radius:20px;background:var(--panel);
+  border:1px solid var(--line);box-shadow:0 15px 38px rgba(0,0,0,.24)
+}
+.answer.selected{border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(232,201,126,.1),0 18px 50px rgba(0,0,0,.36)}
+.answer-head{display:flex;align-items:center;gap:14px}
+.thumb{width:74px;aspect-ratio:2/3;border-radius:9px;overflow:hidden;border:1px solid var(--gold);flex:0 0 auto;background:#eee0bd}
+.thumb svg{width:100%;height:100%;display:block}
+.answer h3{margin:0;font-family:serif;font-size:24px}
+.selected-label{margin-top:4px;color:var(--gold);font-size:12px;font-weight:800}
+.answer p{line-height:1.9;color:#f4edf5}
+.truth{margin-top:12px;padding:12px 14px;border-left:3px solid var(--gold);background:rgba(255,255,255,.05);border-radius:0 12px 12px 0;color:#eadfbf}
+.result-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+footer{text-align:center;color:var(--gold2);font-size:13px;margin-top:30px;letter-spacing:.08em}
+
+@media(max-width:700px){
+  main{padding-left:9px;padding-right:9px}
+  .deck{gap:7px}
+  .card-face{border-radius:11px}
+  .card-letter{width:23px;height:23px;font-size:11px;left:4px;top:4px}
+  .answer{padding:15px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand-moon">☾</div>
+  <h1>我懂你的心</h1>
+  <div class="byline">MISS AN</div>
+  <p class="subtitle">靜下心來，看清楚題目，選擇你喜歡的塔羅牌。我來解開你的心</p>
+</header>
+
+<section class="question-box">
+  <div class="question-tag" id="qTag">LOVE QUESTION</div>
+  <h2 class="question" id="question"></h2>
+</section>
+
+<p class="tip">不要想太久，第一眼最吸引你的，就是答案。</p>
+<section class="deck" id="deck" aria-label="四張塔羅牌"></section>
+
+<div class="next-wrap"><button class="action primary" id="nextTop">下一題</button></div>
+
+<section class="results" id="results">
+  <h2>四張牌的愛情解析</h2>
+  <div id="answerList"></div>
+  <div class="result-actions">
+    <button class="action secondary" id="redraw">同題重新抽牌</button>
+    <button class="action primary" id="nextBottom">下一題</button>
+  </div>
+</section>
+
+<footer>信任是愛情的基底</footer>
+</main>
+
+<script>
+const questions=[
+"他現在是真的想念你嗎？","他最近為什麼突然變得冷淡？","他有沒有偷偷注意你的動態？","他對你的喜歡到底有多深？","他是不是在等你先主動？",
+"他最近有沒有夢到你？","他看到你和別人聊天會吃醋嗎？","他心裡還留著你的位置嗎？","他為什麼明明在意卻不說？","他對你是習慣還是真心？",
+"你們三個月內會有新的進展嗎？","他會不會突然主動聯絡你？","他最捨不得你哪一點？","他現在最想對你說什麼？","他有沒有後悔錯過你？",
+"他把你當朋友還是可能的戀人？","他會不會因為害怕失去而靠近你？","他現在還在觀察你嗎？","他最容易在什麼時候想起你？","他是不是刻意壓抑對你的感情？",
+"他是否把你和其他人比較過？","他現在身邊有其他曖昧對象嗎？","你在他心裡是不是特別的？","他會不會重新回頭找你？","他對你們的未來有想像嗎？",
+"他為什麼忽冷忽熱？","他真正害怕的是什麼？","他是否想過和你正式交往？","他最近是否在等一個靠近你的機會？","你們下一次見面會發生什麼變化？",
+"他對你的佔有慾有多強？","他有沒有把你放進未來規劃？","他對你的沉默代表什麼？","他現在是不是故意忍著不聯絡？","他是否覺得你已經不在乎他？",
+"他對你的第一印象現在改變了嗎？","他最欣賞你的哪一種特質？","他最怕你看穿他的什麼？","他是否在偷偷試探你的心意？","你退一步後，他會有什麼反應？",
+"他會不會因為你而拒絕其他人？","他現在對你有沒有依賴？","他真正想從你身上得到什麼？","他有沒有因為你失眠過？","他會不會在下一個重要節日前聯絡你？",
+"他對這段曖昧是認真還是享受陪伴？","他是否覺得自己配不上你？","他在你面前最沒有自信的是什麼？","你們之間最大的阻礙是什麼？","這段關係值得你繼續等待嗎？",
+"他有沒有想過把關係說清楚？","他現在對你最大的遺憾是什麼？","他是否害怕自己越來越喜歡你？","他對你的情緒比表面更深嗎？","他最放不下你們哪一段回憶？",
+"他是否在新關係裡想起你？","他會不會因為孤單回頭？","他到底是忙，還是在逃避你？","他下一次靠近會用什麼理由？","他是否在等你給他一個台階？",
+"他會不會突然出現在你面前？","你不主動後，他會不會著急？","他是否曾經打好訊息又刪掉？","他對你的感情正在升溫嗎？","他心裡真正想選擇的人是你嗎？",
+"他是不是把你當成情緒依靠？","他會不會願意為你改變？","他對你的喜歡能不能走進現實？","你們的關係會越來越近嗎？","他是否正在錯過一個很愛他的人？",
+"他最希望你主動做什麼？","他有沒有想過牽你的手？","他對你們的親密想像有多強？","他是否因為現實壓力不敢靠近？","他會不會為你吃醋卻假裝沒事？",
+"他最近突然想起你的原因是什麼？","你們下一次對話會是什麼氣氛？","他會不會在情緒低落時找你？","他是否覺得你已經準備離開？","他對你的感情是短暫還是長期？",
+"他真的看懂你的付出了嗎？","他有沒有覺得欠你一句道歉？","他是否願意給你一個明確答案？","他會不會在你放下後才醒悟？","他現在是否還在偷偷關心你？",
+"你們的緣分還有沒有下一章？","這段關係真正需要學會什麼？","你該繼續主動還是先停下來？","你真正捨不得的是他，還是想像中的未來？","你目前最需要守住的愛情界線是什麼？"
 ];
-const F=['此刻','最近三天','這一週','下一次見面前','你消失之後','他獨處時','他忙完後','他看到熟悉場景時','他睡前','他情緒低落時'];
-const A=['真實程度','壓抑程度','行動可能','情緒重量','依賴程度'];
-const Q=[];C.forEach(c=>c[2].forEach((s,si)=>F.forEach((f,fi)=>A.forEach((a,ai)=>Q.push({id:c[0]+si+'-'+fi+'-'+ai,cat:c[0],label:c[1],text:f+'，'+s,angle:a})))));
-const T=[['0','愚者','🧳','#9ed8e7','#f0c990','衝動、自由、尚未定型',67],['I','魔術師','✨','#8d5a8f','#d6a45a','主動、設局、想推進',84],['II','女祭司','🌙','#263d70','#8d76a8','隱藏、直覺、沉默觀察',79],['III','皇后','👑','#b9687e','#d7b96d','眷戀、滋養、深度吸引',91],['IV','皇帝','♈','#91433e','#c99052','控制、自尊、理性壓抑',73],['V','教皇','🗝️','#806a4d','#c8b782','認真、承諾、穩定',86],['VI','戀人','💞','#6f6aa5','#e7ad98','強烈吸引、選擇、連結',96],['VII','戰車','🏇','#2d5972','#b1a060','推進、拉扯、想突破',82],['VIII','力量','🦁','#bd7047','#e6c574','克制、忍耐、強烈不表露',89],['IX','隱者','🏮','#374356','#8a7b63','獨處、反思、慢慢確認',74],['X','命運之輪','☸️','#4c6c80','#bb8e59','循環、轉折、忽高忽低',80],['XI','正義','⚖️','#4f536d','#b98562','衡量、責任、需要平衡',69],['XII','倒吊人','🙃','#53768a','#9bb8a1','停滯、等待、無法推進',76],['XIII','死神','🥀','#262532','#735b66','結束舊模式、轉變、重啟',71],['XIV','節制','🏺','#6f91a2','#d3b07f','修復、溫和、穩定靠近',85],['XV','惡魔','⛓️','#3d2237','#8c443e','上癮、慾望、關係束縛',94],['XVI','高塔','⚡','#24304a','#b65845','突發、震盪、真相打破',88],['XVII','星星','⭐','#315b83','#8bc8cb','希望、期待、溫柔想念',93],['XVIII','月亮','🌕','#25345d','#8079a0','不安、猜測、偷偷關注',87],['XIX','太陽','☀️','#f0a94d','#e9cf79','坦率、快樂、正面發展',95],['XX','審判','📯','#7d7298','#d2a274','醒悟、回頭、重新審視',83],['XXI','世界','🌍','#3b7880','#b7aa68','完成、成熟、重要位置',90]];
-const $=s=>document.querySelector(s),cat=$('#cat'),deck=$('#deck'),res=$('#result');let cq,cards,locked=false,reading;
-cat.innerHTML='<option value="全部">全部主題・隨機出題</option>'+C.map(c=>'<option value="'+c[0]+'">'+c[1]+'</option>').join('');$('#pool').textContent='題庫 '+Q.length.toLocaleString()+' 題';
-function sh(a){a=[...a];for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}function played(){try{return JSON.parse(localStorage.LBQ||'[]')}catch(e){return[]}}function save(id){let p=played();if(!p.includes(id))p.push(id);localStorage.LBQ=JSON.stringify(p);$('#played').textContent='本機已玩 '+p.length+' 題'}
-function question(){let pool=cat.value==='全部'?Q:Q.filter(x=>x.cat===cat.value),p=new Set(played()),fresh=pool.filter(x=>!p.has(x.id));if(!fresh.length){localStorage.LBQ='[]';fresh=pool}cq=fresh[Math.floor(Math.random()*fresh.length)];$('#q').textContent=cq.text;$('#kick').textContent=cq.label+'｜'+cq.angle;res.classList.remove('show');deal()}
-function deal(){locked=false;cards=sh(T).slice(0,4);deck.innerHTML=cards.map((c,i)=>'<div class="wrap" data-i="'+i+'"><div class="card"><div class="face back"></div><div class="face front"><div class="frame"><div class="num">'+c[0]+'</div><div class="art" style="--c1:'+c[3]+';--c2:'+c[4]+'">'+c[2]+'</div><div class="name">'+c[1]+'</div></div></div></div></div>').join('');$('#inst').textContent='請選一張最吸引你的塔羅牌';document.querySelectorAll('.wrap').forEach(x=>x.onclick=()=>pick(x))}
-function pick(el){if(locked)return;locked=true;let c=cards[+el.dataset.i];el.classList.add('flipped','selected');document.querySelectorAll('.wrap').forEach(x=>{if(x!==el)x.classList.add('dim')});$('#inst').textContent='你抽到：'+c[1];let mids=['目前感受不是沒有，只是表達未必直接。真正關鍵不在他腦中想多少，而在是否願意把情緒變成行動。','這段關係仍有能量，但混合了期待與顧慮。你可以相信感受，卻不要替對方補完承諾。','牌面提醒你觀察節奏。真的重視你的人，選擇會逐漸一致，不會永遠只留下曖昧訊號。','這份連結有真實成分，但是否值得繼續，要看雙方能不能一起承擔現實。','現在最有利的做法是把注意力拉回自己。你越穩，越能分辨這是愛、依賴還是不甘心。'];let truths=['想念不等於承諾，出現不等於負責。','真正的喜歡，會慢慢變成穩定、清楚與尊重。','別只分析訊息字數，直接看他是否持續靠近。','沒有行動的深情，對你而言仍然沒有答案。','你可以戀愛腦，但不能把自己的價值交給他評分。'];let i=(cq.id.length+c[1].length)%5;reading={title:c[1]+'給你的答案',score:cq.angle+'指數：'+Math.max(55,Math.min(98,c[6]+(cq.id.length%7)-3))+'%',text:'這張牌顯示，這題的核心落在「'+c[5]+'」。'+mids[i],truth:'清醒提醒：'+truths[(i+2)%5]};save(cq.id);setTimeout(()=>{$('#title').textContent=reading.title;$('#score').textContent=reading.score;$('#text').textContent=reading.text;$('#truth').textContent=reading.truth;$('#tags').innerHTML=[cq.cat,c[1],cq.angle].map(t=>'<span class="tag">'+t+'</span>').join('');res.classList.add('show');res.scrollIntoView({behavior:'smooth'})},800)}
-$('#new').onclick=question;$('#next').onclick=()=>{question();$('.box').scrollIntoView({behavior:'smooth'})};$('#same').onclick=()=>{res.classList.remove('show');deal();deck.scrollIntoView({behavior:'smooth'})};$('#copy').onclick=async e=>{let t='題目：'+cq.text+'
-結果：'+reading.title+'
-'+reading.score+'
-'+reading.text;try{await navigator.clipboard.writeText(t);e.target.textContent='已複製';setTimeout(()=>e.target.textContent='複製結果',1200)}catch(x){alert(t)}};cat.onchange=question;$('#played').textContent='本機已玩 '+played().length+' 題';question();
-</script></body></html>
+
+const tarot=[
+{r:"0",n:"愚者",icon:"✦",sky:"#8bc8e0",ground:"#e2bd75",light:"感情裡仍有新鮮、期待與靠近的衝動。",shadow:"但他目前未必準備好承擔關係的後果。"},
+{r:"I",n:"魔術師",icon:"∞",sky:"#674173",ground:"#c69a55",light:"他確實有想推進關係、主動製造機會的念頭。",shadow:"仍要觀察他的行動能不能持續，而不只是會營造氣氛。"},
+{r:"II",n:"女祭司",icon:"☾",sky:"#263964",ground:"#776899",light:"很多感情藏在沉默裡，他沒有完全說出口。",shadow:"沉默可以代表在意，卻不等於一定會採取行動。"},
+{r:"III",n:"皇后",icon:"♕",sky:"#b7677d",ground:"#d2b269",light:"他感受到你的魅力、溫柔與不可取代。",shadow:"別讓你的付出變成這段關係裡唯一的支撐。"},
+{r:"IV",n:"皇帝",icon:"♜",sky:"#8f403e",ground:"#bd864d",light:"他在意你，只是習慣用理性、自尊與控制包住感情。",shadow:"他可能寧可維持姿態，也不願先承認自己的脆弱。"},
+{r:"V",n:"教皇",icon:"⚿",sky:"#78644d",ground:"#c5b37d",light:"他對這段關係抱有認真、穩定甚至長期的想法。",shadow:"進展可能偏慢，也容易受到現實條件限制。"},
+{r:"VI",n:"戀人",icon:"♡",sky:"#6c68a5",ground:"#dda38e",light:"你們之間確實有吸引、選擇與情感連結。",shadow:"真正的問題不是有沒有感覺，而是他是否願意明確選擇。"},
+{r:"VII",n:"戰車",icon:"➶",sky:"#315a73",ground:"#a79a61",light:"他有突破現況、主動靠近或加速關係的衝動。",shadow:"這股力量也可能忽快忽慢，需要看他能否控制矛盾。"},
+{r:"VIII",n:"力量",icon:"♌",sky:"#b66c48",ground:"#dec075",light:"這份感情比表面更深，只是被他克制住。",shadow:"克制不等於承諾，你仍要看見實際行動。"},
+{r:"IX",n:"隱者",icon:"✧",sky:"#374251",ground:"#857863",light:"他正在獨自整理對你的感覺與答案。",shadow:"若他長期只退縮，這段關係仍會消耗你。"},
+{r:"X",n:"命運之輪",icon:"☸",sky:"#4b687b",ground:"#b78c58",light:"你們正在進入新的轉折，關係並非停滯不動。",shadow:"若沒有明確選擇，感情仍可能反覆循環。"},
+{r:"XI",n:"正義",icon:"⚖",sky:"#4f526b",ground:"#b47f5e",light:"他正理性衡量這段關係是否公平、合適、值得。",shadow:"他不會只靠感覺做決定，也會看現實條件。"},
+{r:"XII",n:"倒吊人",icon:"◇",sky:"#527286",ground:"#94ad99",light:"他沒有真正放下，只是暫時停在原地。",shadow:"等待若沒有期限，最後只會變成消耗。"},
+{r:"XIII",n:"死神",icon:"✤",sky:"#252430",ground:"#6f5964",light:"舊的相處方式必須結束，關係才可能重新開始。",shadow:"有些答案不是回到原點，而是離開不適合的循環。"},
+{r:"XIV",n:"節制",icon:"⚗",sky:"#698a9a",ground:"#caa879",light:"感情正在慢慢修復，適合平穩而不逼迫地靠近。",shadow:"太慢的關係也需要期限，不要只靠等待。"},
+{r:"XV",n:"惡魔",icon:"⛓",sky:"#3a2235",ground:"#85413e",light:"彼此之間有強烈吸引、慾望與難以戒掉的牽掛。",shadow:"這也可能是不甘心與上癮，不一定等於健康的愛。"},
+{r:"XVI",n:"高塔",icon:"ϟ",sky:"#242e47",ground:"#ad5544",light:"關係即將出現一個打破僵局的真相。",shadow:"答案未必好聽，但會讓你停止自我欺騙。"},
+{r:"XVII",n:"星星",icon:"★",sky:"#315980",ground:"#83bdc1",light:"他仍對你抱著希望、溫柔與想念。",shadow:"希望需要行動支撐，否則容易只停在幻想。"},
+{r:"XVIII",n:"月亮",icon:"☽",sky:"#25345a",ground:"#787199",light:"感情裡有很多敏感、想念與尚未說清楚的情緒。",shadow:"你看到的未必是全貌，小心腦補替代事實。"},
+{r:"XIX",n:"太陽",icon:"☀",sky:"#e9a34a",ground:"#dfc86f",light:"他對你的感受正面、直接，也有靠近你的快樂。",shadow:"好感很真，但仍要確認他是否願意穩定地選擇你。"},
+{r:"XX",n:"審判",icon:"✺",sky:"#746b91",ground:"#c99b70",light:"他正在重新審視你們，也可能產生回頭的念頭。",shadow:"醒悟之後，仍要看他能不能真正改變。"},
+{r:"XXI",n:"世界",icon:"◎",sky:"#3b7379",ground:"#ada464",light:"你在他心裡佔有完整而重要的位置。",shadow:"這段關係已接近答案，你需要的是確定，而不是繼續猜。"}
+];
+
+const prefixes=["","最近三天，","這一週，","下一次見面前，","你不再主動後，"];
+
+let currentQuestion="",currentCards=[],selected=null,locked=false;
+const q=document.getElementById("question"),deck=document.getElementById("deck"),results=document.getElementById("results"),answerList=document.getElementById("answerList");
+
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function cardSVG(c){
+return `
+<svg viewBox="0 0 240 360" xmlns="http://www.w3.org/2000/svg" aria-label="${c.n}">
+  <defs>
+    <linearGradient id="g${c.r}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${c.sky}"/><stop offset=".58" stop-color="${c.sky}"/>
+      <stop offset=".59" stop-color="${c.ground}"/><stop offset="1" stop-color="${c.ground}"/>
+    </linearGradient>
+    <radialGradient id="sun${c.r}">
+      <stop offset="0" stop-color="#fff8cf"/><stop offset=".65" stop-color="#f9e6a8" stop-opacity=".8"/><stop offset="1" stop-color="#f9e6a8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="360" fill="#f4e7c6"/>
+  <rect x="7" y="7" width="226" height="346" rx="8" fill="none" stroke="#705431" stroke-width="2"/>
+  <text x="120" y="30" text-anchor="middle" font-size="18" font-family="serif" fill="#2c2132">${c.r}</text>
+  <rect x="20" y="42" width="200" height="252" rx="4" fill="url(#g${c.r})" stroke="#705431"/>
+  <circle cx="120" cy="112" r="60" fill="url(#sun${c.r})"/>
+  <path d="M20 244 Q70 202 118 238 T220 226 V294 H20 Z" fill="#30233b" opacity=".22"/>
+  <path d="M70 294 Q98 220 120 154 Q142 220 170 294 Z" fill="#2b2035" opacity=".42"/>
+  <text x="120" y="190" text-anchor="middle" font-size="78" font-family="serif" fill="#fff7cf" stroke="#4f3d50" stroke-width="1.2">${c.icon}</text>
+  <circle cx="120" cy="190" r="86" fill="none" stroke="#f7e3a4" stroke-opacity=".55"/>
+  <text x="120" y="329" text-anchor="middle" font-size="20" font-family="serif" font-weight="700" fill="#2b2030">${c.n}</text>
+</svg>`;
+}
+
+function nextQuestion(){
+  const base=questions[Math.floor(Math.random()*questions.length)];
+  currentQuestion=prefixes[Math.floor(Math.random()*prefixes.length)]+base;
+  q.textContent=currentQuestion;
+  currentCards=shuffle(tarot).slice(0,4);
+  selected=null;locked=false;
+  results.classList.remove("show");
+  renderDeck();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderDeck(){
+  const letters=["A","B","C","D"];
+  deck.innerHTML=currentCards.map((c,i)=>`
+  <button class="card-btn" data-i="${i}" aria-label="選擇${letters[i]}牌">
+    <span class="card-letter">${letters[i]}</span>
+    <span class="card-inner">
+      <span class="card-face card-back">
+        <span class="back-center"><span><span class="moon">☾</span><span class="sig">Miss An</span></span></span>
+      </span>
+      <span class="card-face card-front">${cardSVG(c)}</span>
+    </span>
+  </button>`).join("");
+  document.querySelectorAll(".card-btn").forEach(b=>b.onclick=()=>choose(Number(b.dataset.i)));
+}
+
+function choose(i){
+  if(locked)return;
+  locked=true;selected=i;
+  document.querySelectorAll(".card-btn").forEach((b,idx)=>{
+    b.classList.add("flipped");
+    b.classList.add(idx===i?"chosen":"dim");
+  });
+  setTimeout(()=>{
+    renderAnswers();
+    results.classList.add("show");
+    document.querySelector(".answer.selected").scrollIntoView({behavior:"smooth",block:"start"});
+  },850);
+}
+
+function renderAnswers(){
+  const letters=["A","B","C","D"];
+  const order=[selected,...[0,1,2,3].filter(i=>i!==selected)];
+  answerList.innerHTML=order.map(i=>{
+    const c=currentCards[i];
+    return `<article class="answer ${i===selected?"selected":""}">
+      <div class="answer-head">
+        <div class="thumb">${cardSVG(c)}</div>
+        <div>
+          <h3>${letters[i]}・${c.n}</h3>
+          ${i===selected?'<div class="selected-label">你選擇的牌</div>':""}
+        </div>
+      </div>
+      <p><strong>針對「${currentQuestion}」：</strong>${c.light}</p>
+      <div class="truth">${c.shadow}</div>
+    </article>`
+  }).join("");
+}
+
+function redraw(){
+  currentCards=shuffle(tarot).slice(0,4);
+  selected=null;locked=false;results.classList.remove("show");
+  renderDeck();
+  document.querySelector(".question-box").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+document.getElementById("nextTop").onclick=nextQuestion;
+document.getElementById("nextBottom").onclick=nextQuestion;
+document.getElementById("redraw").onclick=redraw;
+nextQuestion();
+</script>
+</body>
+</html>
